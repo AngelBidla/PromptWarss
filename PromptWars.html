@@ -1,0 +1,1007 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphis — The Living Codex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+  :root{
+    --parchment:#EFE3C8;
+    --parchment-2:#E6D6AE;
+    --parchment-3:#DCC896;
+    --ink:#2B211A;
+    --ink-soft:#5A4A3A;
+    --ink-faint:#8A7860;
+    --verdigris:#4C7A6B;
+    --gold:#B8903E;
+    --crimson:#8C2F2F;
+    --rust:#A05A30;
+    --olive:#6E7A47;
+    --slate:#54626A;
+    --rule: rgba(43,33,26,0.18);
+    --shadow: rgba(43,33,26,0.25);
+    --radius: 3px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(255,252,240,0.5), transparent 60%),
+      radial-gradient(ellipse at 90% 80%, rgba(180,150,100,0.12), transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  .mono{font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em;}
+  a{color:inherit;}
+  button{font-family:inherit;}
+  ::selection{background:var(--gold); color:var(--parchment);}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  /* ---------- NAV ---------- */
+  header.topnav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(239,227,200,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--rule);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-size:1.25rem; font-weight:600;
+    cursor:pointer; user-select:none;
+  }
+  .brand svg{width:26px; height:26px;}
+  nav.views{display:flex; gap:4px;}
+  nav.views button{
+    background:none; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:6px 14px; color:var(--ink-soft);
+    font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase;
+    border-bottom:2px solid transparent;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  nav.views button svg{width:18px; height:18px; opacity:0.8;}
+  nav.views button:hover{color:var(--ink);}
+  nav.views button.active{color:var(--ink); border-bottom-color:var(--gold);}
+  @media (max-width:640px){
+    nav.views button span.label{display:none;}
+    .nav-inner{padding:12px 14px;}
+  }
+
+  .view{display:none; animation:fadein .5s ease;}
+  .view.active{display:block;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- ATRIUM ---------- */
+  .atrium-hero{
+    padding:120px 24px 90px;
+    text-align:center;
+    position:relative;
+    border-bottom:1px solid var(--rule);
+    overflow:hidden;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.75rem; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--verdigris); margin-bottom:22px; display:block;
+  }
+  .atrium-hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.4rem);
+    line-height:1.05; margin:0 auto 22px; max-width:14ch;
+  }
+  .atrium-hero h1 em{font-style:italic; color:var(--gold);}
+  .atrium-hero p.lede{
+    max-width:520px; margin:0 auto 40px; color:var(--ink-soft);
+    font-size:1.05rem; line-height:1.65;
+  }
+  .cta{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--ink); color:var(--parchment);
+    padding:14px 26px; border-radius:2px; border:none; cursor:pointer;
+    font-size:0.95rem; letter-spacing:0.02em;
+    transition:transform .15s ease, background .2s ease;
+  }
+  .cta:hover{background:var(--verdigris); transform:translateY(-1px);}
+  .cta.ghost{
+    background:transparent; color:var(--ink); border:1px solid var(--ink);
+    margin-left:12px;
+  }
+  .cta.ghost:hover{background:var(--ink); color:var(--parchment);}
+
+  .stat-strip{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    max-width:900px; margin:64px auto 0;
+    border-top:1px solid var(--rule);
+  }
+  .stat{
+    padding:26px 10px; text-align:center; border-right:1px solid var(--rule);
+  }
+  .stat:last-child{border-right:none;}
+  .stat .num{font-family:'Fraunces', serif; font-size:2.2rem; color:var(--ink); font-weight:600;}
+  .stat .label{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-faint); margin-top:4px;}
+  @media (max-width:640px){ .stat-strip{grid-template-columns:repeat(2,1fr);} }
+
+  .compass{position:absolute; opacity:0.15; animation:spin 90s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .compass.tl{top:10px; left:-30px; width:160px;}
+  .compass.br{bottom:-40px; right:-30px; width:200px;}
+
+  .section-pad{padding:70px 0;}
+  .section-head{margin-bottom:36px;}
+  .section-head .eyebrow{margin-bottom:10px;}
+  .section-head h2{font-size:1.9rem; margin:0;}
+  .section-head p{color:var(--ink-soft); max-width:560px; margin-top:10px; line-height:1.6;}
+
+  .how-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--rule); border:1px solid var(--rule);}
+  .how-card{background:var(--parchment); padding:28px 24px;}
+  .how-card .n{font-family:'IBM Plex Mono'; font-size:0.75rem; color:var(--gold);}
+  .how-card h3{font-size:1.1rem; margin:10px 0 8px;}
+  .how-card p{color:var(--ink-soft); font-size:0.92rem; line-height:1.55; margin:0;}
+  @media (max-width:800px){.how-grid{grid-template-columns:1fr;}}
+
+  /* ---------- SCRIPTORIUM DESK ---------- */
+  .desk-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:start;}
+  @media (max-width:900px){.desk-grid{grid-template-columns:1fr;}}
+  .dropzone{
+    border:1.5px dashed var(--ink-faint); border-radius:4px;
+    padding:56px 28px; text-align:center; cursor:pointer;
+    background:rgba(255,252,240,0.35);
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--gold); background:rgba(184,144,62,0.08);}
+  .dropzone svg{width:40px; height:40px; margin-bottom:14px; opacity:0.7;}
+  .dropzone h3{margin:0 0 6px; font-size:1.15rem;}
+  .dropzone p{color:var(--ink-soft); font-size:0.88rem; margin:0 0 18px;}
+  .filetypes{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+  .chip{
+    font-family:'IBM Plex Mono'; font-size:0.7rem; padding:4px 10px;
+    border:1px solid var(--rule); border-radius:20px; color:var(--ink-soft);
+  }
+  input[type=file]{display:none;}
+
+  .illum-steps{margin-top:30px; border-top:1px solid var(--rule); padding-top:24px;}
+  .illum-step{
+    display:flex; gap:14px; align-items:flex-start;
+    padding:12px 0; border-bottom:1px dashed var(--rule);
+    opacity:0.4; transition:opacity .3s ease;
+  }
+  .illum-step:last-child{border-bottom:none;}
+  .illum-step.active, .illum-step.done{opacity:1;}
+  .illum-step .dot{
+    width:20px; height:20px; border-radius:50%; border:1.5px solid var(--ink-faint);
+    flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center;
+    font-size:0.65rem; color:var(--ink-faint);
+  }
+  .illum-step.active .dot{border-color:var(--gold); color:var(--gold);}
+  .illum-step.done .dot{background:var(--verdigris); border-color:var(--verdigris); color:var(--parchment);}
+  .illum-step h4{margin:0 0 3px; font-size:0.95rem; font-weight:600;}
+  .illum-step p{margin:0; font-size:0.82rem; color:var(--ink-soft);}
+
+  .result-note{
+    margin-top:22px; padding:16px 18px; border-left:3px solid var(--gold);
+    background:rgba(184,144,62,0.08); font-size:0.88rem; line-height:1.6; display:none;
+  }
+  .result-note.show{display:block;}
+
+  .desk-side{border-left:1px solid var(--rule); padding-left:40px;}
+  @media (max-width:900px){.desk-side{border-left:none; padding-left:0; border-top:1px solid var(--rule); padding-top:32px;}}
+  .desk-side h3{font-size:1.05rem; margin-bottom:14px;}
+  .desk-side ol{margin:0; padding-left:20px; color:var(--ink-soft); font-size:0.9rem; line-height:2;}
+
+  /* ---------- ATLAS ---------- */
+  .atlas-shell{display:grid; grid-template-columns:250px 1fr; gap:0; border:1px solid var(--rule); background:rgba(255,252,240,0.3);}
+  @media (max-width:860px){.atlas-shell{grid-template-columns:1fr;}}
+  .atlas-side{border-right:1px solid var(--rule); padding:22px; max-height:640px; overflow:auto;}
+  @media (max-width:860px){.atlas-side{border-right:none; border-bottom:1px solid var(--rule); max-height:none;}}
+  .atlas-side h4{font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); margin:20px 0 10px;}
+  .atlas-side h4:first-child{margin-top:0;}
+  .filter-row{display:flex; align-items:center; gap:8px; font-size:0.85rem; padding:5px 0; cursor:pointer;}
+  .filter-row input{accent-color:var(--verdigris);}
+  .swatch{width:10px; height:10px; border-radius:50%; display:inline-block;}
+  .legend-row{display:flex; align-items:center; gap:8px; font-size:0.8rem; padding:4px 0; color:var(--ink-soft);}
+  .legend-line{width:22px; height:0; border-top:2px solid; display:inline-block;}
+  .atlas-search{width:100%; padding:9px 10px; border:1px solid var(--rule); background:var(--parchment); font-family:inherit; font-size:0.85rem; border-radius:2px;}
+
+  .atlas-canvas-wrap{position:relative; min-height:640px;}
+  #atlas-svg{width:100%; height:640px; display:block; cursor:grab;}
+  .atlas-hint{position:absolute; bottom:14px; left:16px; font-family:'IBM Plex Mono'; font-size:0.68rem; color:var(--ink-faint);}
+
+  .marginalia{
+    position:absolute; top:0; right:0; width:320px; height:100%;
+    background:var(--parchment-2); border-left:1px solid var(--rule);
+    transform:translateX(100%); transition:transform .3s ease;
+    padding:26px 22px; overflow:auto;
+  }
+  .marginalia.open{transform:translateX(0);}
+  .marginalia .close{background:none; border:none; cursor:pointer; float:right; font-size:1.1rem; color:var(--ink-faint);}
+  .marginalia h3{font-size:1.05rem; margin:6px 0 4px; line-height:1.3;}
+  .marginalia .meta{font-size:0.78rem; color:var(--ink-faint); margin-bottom:14px;}
+  .marginalia .field{margin-bottom:14px;}
+  .marginalia .field .k{font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); margin-bottom:3px;}
+  .marginalia .field .v{font-size:0.86rem; line-height:1.55; color:var(--ink);}
+  .tag-sm{display:inline-block; font-size:0.68rem; font-family:'IBM Plex Mono'; padding:2px 8px; border:1px solid var(--rule); border-radius:10px; margin:2px 4px 0 0;}
+
+  /* ---------- ECHOES ---------- */
+  .echo-list{display:flex; flex-direction:column; gap:14px;}
+  .echo-card{
+    border:1px solid var(--rule); background:rgba(255,252,240,0.4);
+    padding:22px 24px; border-radius:2px; position:relative;
+    border-left:3px solid var(--verdigris);
+  }
+  .echo-card.palimpsest{border-left-color:var(--crimson);}
+  .echo-top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;}
+  .echo-kind{
+    font-family:'IBM Plex Mono'; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--verdigris); margin-bottom:6px; display:block;
+  }
+  .echo-card.palimpsest .echo-kind{color:var(--crimson);}
+  .echo-title{font-family:'Fraunces'; font-size:1.15rem; margin:0 0 6px;}
+  .echo-pair{font-size:0.85rem; color:var(--ink-soft); margin-bottom:10px;}
+  .echo-pair b{color:var(--ink);}
+  .echo-why{font-size:0.88rem; line-height:1.6; color:var(--ink-soft); max-width:640px;}
+  .confidence{text-align:right; flex-shrink:0;}
+  .confidence .pct{font-family:'Fraunces'; font-size:1.4rem;}
+  .confidence .lab{font-size:0.65rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-faint);}
+  .conf-bar{width:90px; height:4px; background:var(--rule); margin-top:6px; border-radius:2px; overflow:hidden;}
+  .conf-fill{height:100%; background:var(--verdigris);}
+  .palimpsest .conf-fill{background:var(--crimson);}
+
+  /* ---------- INDEX ---------- */
+  .index-bar{display:flex; gap:12px; margin-bottom:22px; flex-wrap:wrap; align-items:center;}
+  .index-bar input{flex:1; min-width:220px; padding:12px 14px; border:1px solid var(--rule); background:rgba(255,252,240,0.4); font-family:inherit; font-size:0.95rem; border-radius:2px;}
+  .disc-filters{display:flex; gap:8px; flex-wrap:wrap;}
+  .disc-filters button{
+    font-family:'IBM Plex Mono'; font-size:0.7rem; padding:6px 12px; border-radius:20px;
+    border:1px solid var(--rule); background:transparent; cursor:pointer; color:var(--ink-soft);
+    transition:all .15s ease;
+  }
+  .disc-filters button.on{background:var(--ink); color:var(--parchment); border-color:var(--ink);}
+
+  /* ---------- OPEN ARCHIVE ---------- */
+  .oa-block{margin-top:56px; padding-top:40px; border-top:1px solid var(--rule);}
+  .oa-head p{color:var(--ink-soft); max-width:560px; line-height:1.6; margin-top:8px;}
+  .oa-bar{display:flex; gap:10px; margin:18px 0 22px; flex-wrap:wrap;}
+  .oa-bar input{flex:1; min-width:220px; padding:12px 14px; border:1px solid var(--rule); background:rgba(255,252,240,0.4); font-family:inherit; font-size:0.95rem; border-radius:2px;}
+  .oa-bar button{
+    background:var(--verdigris); color:var(--parchment); border:none; padding:0 22px;
+    border-radius:2px; cursor:pointer; font-size:0.88rem; letter-spacing:0.01em;
+    transition:background .2s ease;
+  }
+  .oa-bar button:hover{background:var(--ink);}
+  .oa-bar button:disabled{opacity:0.5; cursor:default;}
+  .oa-status{font-size:0.82rem; color:var(--ink-faint); font-family:'IBM Plex Mono'; min-height:18px; margin-bottom:10px;}
+  .spinner{display:inline-block; width:10px; height:10px; border:2px solid var(--ink-faint); border-top-color:var(--gold); border-radius:50%; animation:spin2 .7s linear infinite; vertical-align:middle; margin-right:6px;}
+  @keyframes spin2{to{transform:rotate(360deg);}}
+  .oa-results{display:flex; flex-direction:column; gap:1px; background:var(--rule); border:1px solid var(--rule);}
+  .oa-card{background:var(--parchment); padding:18px 20px; display:grid; grid-template-columns:1fr auto; gap:14px; align-items:start;}
+  .oa-card h4{margin:0 0 5px; font-size:1rem; font-family:'Fraunces'; font-weight:500; line-height:1.35;}
+  .oa-meta{font-size:0.78rem; color:var(--ink-faint); margin-bottom:6px;}
+  .oa-abs{font-size:0.84rem; color:var(--ink-soft); line-height:1.5; max-width:600px;}
+  .oa-link{font-size:0.76rem; color:var(--verdigris); text-decoration:none; border-bottom:1px dotted var(--verdigris);}
+  .oa-actions{display:flex; flex-direction:column; align-items:flex-end; gap:6px;}
+  .oa-add{
+    font-family:'IBM Plex Mono'; font-size:0.72rem; padding:7px 14px; border-radius:14px;
+    border:1px solid var(--ink); background:transparent; cursor:pointer; color:var(--ink);
+    white-space:nowrap; transition:all .15s ease;
+  }
+  .oa-add:hover{background:var(--ink); color:var(--parchment);}
+  .oa-add.added{border-color:var(--verdigris); color:var(--verdigris); background:rgba(76,122,107,0.1); cursor:default;}
+  .oa-field-tag{font-size:0.68rem; font-family:'IBM Plex Mono'; padding:2px 8px; border-radius:10px; white-space:nowrap;}
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--parchment); padding:14px 22px; border-radius:3px;
+    font-size:0.86rem; max-width:420px; text-align:center; opacity:0; pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease; z-index:100; line-height:1.5;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .live-badge{
+    display:inline-block; font-family:'IBM Plex Mono'; font-size:0.62rem; letter-spacing:0.06em;
+    text-transform:uppercase; padding:2px 7px; border-radius:8px; background:var(--gold);
+    color:var(--parchment); margin-left:8px; vertical-align:middle;
+  }
+  .stat.clickable{cursor:pointer; transition:background .15s ease;}
+  .stat.clickable:hover{background:rgba(184,144,62,0.08);}
+
+  .result-count{font-size:0.8rem; color:var(--ink-faint); margin-bottom:16px; font-family:'IBM Plex Mono';}
+  .scroll-card{
+    border-bottom:1px solid var(--rule); padding:20px 0; display:grid; grid-template-columns:1fr auto; gap:14px;
+  }
+  .scroll-card h3{font-size:1.1rem; margin:0 0 6px;}
+  .scroll-meta{font-size:0.8rem; color:var(--ink-faint); margin-bottom:8px;}
+  .scroll-abs{font-size:0.88rem; color:var(--ink-soft); line-height:1.55; max-width:640px;}
+  .scroll-badge{align-self:start; font-family:'IBM Plex Mono'; font-size:0.68rem; padding:4px 10px; border-radius:12px; white-space:nowrap; height:fit-content;}
+
+  footer{border-top:1px solid var(--rule); padding:30px 24px; text-align:center; font-size:0.78rem; color:var(--ink-faint); font-family:'IBM Plex Mono';}
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="nav-inner">
+    <div class="brand" data-goto="atrium">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.3"><path d="M4 4c4-1 6 0 8 2 2-2 4-3 8-2v14c-4-1-6 0-8 2-2-2-4-3-8-2V4z"/><path d="M12 6v14" stroke-dasharray="1 2"/></svg>
+      Graphis
+    </div>
+    <nav class="views">
+      <button data-goto="atrium" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-7h6v7"/></svg>
+        <span class="label">Atrium</span>
+      </button>
+      <button data-goto="desk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 20l9-14 3 3-9 14-4 1 1-4z"/><path d="M14 8l2-2"/></svg>
+        <span class="label">Scriptorium</span>
+      </button>
+      <button data-goto="atlas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="6" r="1.6"/><circle cx="18" cy="7" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="18" cy="17" r="1.6"/><path d="M6 6l12 1M6 6l6 11M18 7l0 10"/></svg>
+        <span class="label">Atlas</span>
+      </button>
+      <button data-goto="echoes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg>
+        <span class="label">Echoes</span>
+      </button>
+      <button data-goto="index">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="6"/><path d="M20 20l-5.5-5.5"/></svg>
+        <span class="label">Index</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= ATRIUM ================= -->
+<section id="view-atrium" class="view active">
+  <div class="atrium-hero">
+    <svg class="compass tl" viewBox="0 0 100 100" fill="none" stroke="var(--ink)" stroke-width="0.6"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="2"/><path d="M50 4v92M4 50h92"/><path d="M50 4l6 20-6 12-6-12z"/></svg>
+    <svg class="compass br" viewBox="0 0 100 100" fill="none" stroke="var(--ink)" stroke-width="0.6"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="2"/><path d="M50 4v92M4 50h92"/><path d="M50 4l6 20-6 12-6-12z"/></svg>
+    <span class="eyebrow">A living codex for the university's scattered mind</span>
+    <h1>Every thesis is a <em>scroll.</em><br>Graphis reads what lies <em>between</em> them.</h1>
+    <p class="lede">Research across departments is written in isolation — brilliant, and blind to itself. Graphis ingests raw scrolls, illuminates their hidden structure, and binds them into one queryable Atlas, so the connections no one assigned get found anyway.</p>
+    <div>
+      <button class="cta" data-goto="index">Open the Index →</button>
+      <button class="cta ghost" data-goto="atlas">View the Atlas</button>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat clickable" data-goto="index"><div class="num mono" id="stat-scrolls">0</div><div class="label">Scrolls indexed</div></div>
+      <div class="stat clickable" data-goto="echoes"><div class="num mono" id="stat-echoes">0</div><div class="label">Echoes found</div></div>
+      <div class="stat clickable" data-goto="atlas"><div class="num mono" id="stat-disc">0</div><div class="label">Disciplines connected</div></div>
+      <div class="stat clickable" data-goto="echoes"><div class="num mono" id="stat-palim">0</div><div class="label">Palimpsests flagged</div></div>
+    </div>
+  </div>
+
+  <div class="wrap section-pad">
+    <div class="section-head">
+      <span class="eyebrow">The ritual</span>
+      <h2>From loose pages to a bound Atlas</h2>
+      <p>Four movements turn a raw file into a node that argues with the rest of the library.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card"><span class="n">I.</span><h3>Lay it on the desk</h3><p>PDFs, Markdown notes, or a linked code repository — set down at the Scriptorium Desk exactly as the department produced them.</p></div>
+      <div class="how-card"><span class="n">II.</span><h3>Illumination</h3><p>Entities are drawn out: authors, institutions, methods, datasets, claims — the marginalia that usually goes unread.</p></div>
+      <div class="how-card"><span class="n">III.</span><h3>Binding</h3><p>Relationships are mapped against every scroll already in the Atlas — citations, shared data, and quieter conceptual overlaps.</p></div>
+      <div class="how-card"><span class="n">IV.</span><h3>The Echo surfaces</h3><p>Where two scrolls from unrelated departments turn out to be studying the same question, Graphis says so — and why.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCRIPTORIUM DESK ================= -->
+<section id="view-desk" class="view">
+  <div class="wrap section-pad">
+    <div class="section-head">
+      <span class="eyebrow">Ingest</span>
+      <h2>The Scriptorium Desk</h2>
+      <p>Set a scroll down. Graphis illuminates it and binds it into the Atlas in four movements.</p>
+    </div>
+
+    <div class="desk-grid">
+      <div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a scroll">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1.3"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 21h16"/></svg>
+          <h3>Lay a scroll on the desk</h3>
+          <p>Drop a file here, or click to browse. Nothing leaves your machine in this demo.</p>
+          <div class="filetypes">
+            <span class="chip">.pdf</span><span class="chip">.md</span><span class="chip">repo url</span>
+          </div>
+          <input type="file" id="file-input">
+        </div>
+
+        <div class="illum-steps" id="illum-steps">
+          <div class="illum-step" data-step="1"><div class="dot">1</div><div><h4>Parsing the scroll</h4><p>Reading raw text, structure, and figures from the source file.</p></div></div>
+          <div class="illum-step" data-step="2"><div class="dot">2</div><div><h4>Extracting entities</h4><p>Authors, institution, methods, datasets, and key terms drawn out.</p></div></div>
+          <div class="illum-step" data-step="3"><div class="dot">3</div><div><h4>Mapping relationships</h4><p>Checked against every scroll already bound into the Atlas.</p></div></div>
+          <div class="illum-step" data-step="4"><div class="dot">4</div><div><h4>Binding to the Atlas</h4><p>Node placed, edges drawn, the Index and Echoes feed updated.</p></div></div>
+        </div>
+
+        <div class="result-note" id="result-note"></div>
+      </div>
+
+      <div class="desk-side">
+        <h3>What Graphis pulls from a scroll</h3>
+        <ol>
+          <li>Authors &amp; home department</li>
+          <li>Methods and instruments used</li>
+          <li>Datasets referenced or produced</li>
+          <li>Core research question, in plain terms</li>
+          <li>Explicit citations to other scrolls</li>
+          <li>Latent topic vector, for the quiet overlaps citations miss</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ATLAS ================= -->
+<section id="view-atlas" class="view">
+  <div class="wrap section-pad">
+    <div class="section-head">
+      <span class="eyebrow">The Atlas</span>
+      <h2>The Constellation</h2>
+      <p>Every bound scroll, and the threads — visible or hidden — that run between them. Click a node to open its marginalia.</p>
+    </div>
+
+    <div class="atlas-shell">
+      <div class="atlas-side">
+        <h4>Search</h4>
+        <input class="atlas-search" id="atlas-search" placeholder="Find a scroll, author, dataset…">
+
+        <h4>Disciplines</h4>
+        <div id="atlas-filters"></div>
+
+        <h4>Thread legend</h4>
+        <div class="legend-row"><span class="legend-line" style="border-color:var(--ink-soft);"></span> Explicit citation</div>
+        <div class="legend-row"><span class="legend-line" style="border-color:var(--verdigris); border-top-style:dashed;"></span> Hidden echo</div>
+        <div class="legend-row"><span class="legend-line" style="border-color:var(--crimson); border-top-style:dashed;"></span> Palimpsest</div>
+        <div class="legend-row"><span class="legend-line" style="border-color:var(--ink-faint);"></span> Related (same field)</div>
+      </div>
+
+      <div class="atlas-canvas-wrap">
+        <svg id="atlas-svg"></svg>
+        <div class="atlas-hint">drag to rearrange · scroll to zoom</div>
+        <div class="marginalia" id="marginalia">
+          <button class="close" id="marginalia-close" aria-label="Close">×</button>
+          <div id="marginalia-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ECHOES ================= -->
+<section id="view-echoes" class="view">
+  <div class="wrap section-pad">
+    <div class="section-head">
+      <span class="eyebrow">Discovery feed</span>
+      <h2>Echoes</h2>
+      <p>Connections no citation ever recorded, and studies quietly repeating each other across departments — ranked by how confident Graphis is, and why.</p>
+    </div>
+    <div class="echo-list" id="echo-list"></div>
+  </div>
+</section>
+
+<!-- ================= INDEX ================= -->
+<section id="view-index" class="view">
+  <div class="wrap section-pad">
+    <div class="section-head">
+      <span class="eyebrow">Search</span>
+      <h2>The Index</h2>
+      <p>Every scroll bound into Graphis, searchable by title, author, method, or dataset.</p>
+    </div>
+    <div class="index-bar">
+      <input id="index-search" placeholder="Search scrolls, authors, datasets, methods…">
+    </div>
+    <div class="disc-filters" id="index-filters"></div>
+    <div class="result-count" id="index-count"></div>
+    <div id="index-results"></div>
+
+    <div class="oa-block">
+      <div class="oa-head">
+        <span class="eyebrow">Live · external</span>
+        <h2>Pull from the Open Archive</h2>
+        <p>Search real, free-to-read research from the open-access literature (via the OpenAlex catalog) and bind any scroll straight into your Atlas — Graphis will check it against everything already indexed for hidden threads.</p>
+      </div>
+      <div class="oa-bar">
+        <input id="oa-query" placeholder="e.g. delay discounting, byzantine consensus, polymer fatigue…">
+        <button id="oa-search-btn">Search the Archive</button>
+      </div>
+      <div class="oa-status" id="oa-status"></div>
+      <div class="oa-results" id="oa-results"></div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<footer>GRAPHIS — a living codex — built for Prompt Wars</footer>
+
+<script>
+/* ===================== DATA ===================== */
+const DISCIPLINE_COLOR = {
+  "Materials Engineering": "#B8903E",
+  "Neuroscience": "#8C2F2F",
+  "Computer Science": "#4C7A6B",
+  "Sociology": "#54626A",
+  "Psychology": "#A05A30",
+  "Bioengineering": "#6E7A47"
+};
+
+const SCROLLS = [
+  {id:1, title:"On the Elastic Memory of Loaded Polymers", author:"Amara Voss", discipline:"Materials Engineering", year:2023, dataset:"PolyStrain-7", method:"Cyclic-load testing", abstract:"Documents how repeatedly loaded polymer chains retain a strain 'memory' that alters fatigue response over time.", concepts:["Polymer","Fatigue (material)","Elasticity"], live:false},
+  {id:2, title:"Neural Correlates of Delayed Gratification in Foraging Primates", author:"Rohan Iyer", discipline:"Neuroscience", year:2022, dataset:"PrimateForage-3", method:"Behavioral fMRI", abstract:"Maps prefrontal activity during delay-discounting tasks in wild-foraging primate populations.", concepts:["Prefrontal cortex","Delay discounting","Foraging"], live:false},
+  {id:3, title:"Distributed Consensus Under Byzantine Drift", author:"Lena Kaur", discipline:"Computer Science", year:2024, dataset:"—", method:"Agent-based simulation", abstract:"Models how consensus in distributed networks degrades as an increasing share of nodes act unreliably rather than maliciously.", concepts:["Byzantine fault tolerance","Distributed computing","Agent-based model"], live:false},
+  {id:4, title:"Fatigue Thresholds in Recombinant Silk Fibers", author:"Sofia Marchetti", discipline:"Materials Engineering", year:2024, dataset:"PolyStrain-7", method:"Cyclic-load testing", abstract:"Extends the PolyStrain-7 dataset to bio-derived silk fibers, comparing fatigue thresholds against synthetic polymers.", concepts:["Polymer","Fatigue (material)","Silk"], live:false},
+  {id:5, title:"Trust Collapse in Networked Institutions", author:"Malik Osei", discipline:"Sociology", year:2023, dataset:"—", method:"Agent-based simulation", abstract:"An agent-based model of how institutional trust erodes across a social network once a critical share of actors defect.", concepts:["Social network","Trust","Agent-based model"], live:false},
+  {id:6, title:"Reward Delay Sensitivity in Adolescent Decision-Making", author:"Priya Chandran", discipline:"Psychology", year:2023, dataset:"AdoDelay-2", method:"Behavioral task battery", abstract:"Measures how adolescents discount delayed rewards relative to adults, under near-identical task design to primate foraging studies.", concepts:["Delay discounting","Adolescence","Decision-making"], live:false},
+  {id:7, title:"Microstructural Fatigue in Bio-Synthetic Composites", author:"Tomas Reyes", discipline:"Bioengineering", year:2024, dataset:"PolyStrain-7", method:"Cyclic-load testing", abstract:"Applies cyclic-load protocols to bio-synthetic composite scaffolds, unaware of parallel polymer-memory work next door.", concepts:["Composite material","Fatigue (material)","Biomaterial"], live:false},
+  {id:8, title:"Dataset Reuse Patterns Across Engineering Theses", author:"Grace Lindqvist", discipline:"Materials Engineering", year:2025, dataset:"PolyStrain-7", method:"Meta-analysis", abstract:"A meta-study explicitly citing and comparing prior PolyStrain-7 work within the Materials Engineering department.", concepts:["Polymer","Fatigue (material)","Meta-analysis"], live:false}
+];
+
+const EDGES = [
+  {source:8, target:1, type:"citation"},
+  {source:8, target:4, type:"citation"},
+  {source:4, target:1, type:"citation"},
+  {source:1, target:7, type:"echo", why:"Both scrolls run identical cyclic-load protocols on the same PolyStrain-7 dataset — one in Materials Engineering, the other in Bioengineering — but neither cites the other. The elastic-memory effect Voss documents in synthetic polymers is very likely present, unflagged, in Reyes's bio-synthetic composites.", confidence:87},
+  {source:3, target:5, type:"echo", why:"Kaur's Byzantine-drift model and Osei's institutional-trust model are structurally the same agent-based simulation — nodes losing reliability past a threshold — described in entirely non-overlapping vocabulary across Computer Science and Sociology.", confidence:74},
+  {source:2, target:6, type:"palimpsest", why:"Both scrolls measure delay-discounting behavior with near-identical task design, one in foraging primates, one in adolescents. Chandran's study reproduces roughly 70% of Iyer's methodology without citing it — a likely case of duplicated effort across Neuroscience and Psychology.", confidence:81}
+];
+
+/* Live data — real free/open-access papers the user binds in from the Open Archive */
+let liveScrolls = [];
+let liveEdges = [];
+let liveIdCounter = 1;
+
+function combinedScrolls(){ return SCROLLS.concat(liveScrolls); }
+function combinedEdges(){ return EDGES.concat(liveEdges); }
+
+const EXTRA_COLORS = ["#7A5C9E","#3E7CB1","#B15C7B","#5C8A6B","#9C6B3E","#3E9C8C","#8A6B3E","#6B7A9C","#9C3E5C","#4E9C3E","#B18A3E","#5C6B9E"];
+let extraColorIdx = 0;
+function colorForField(field){
+  if(DISCIPLINE_COLOR[field]) return DISCIPLINE_COLOR[field];
+  const c = EXTRA_COLORS[extraColorIdx % EXTRA_COLORS.length];
+  extraColorIdx++;
+  DISCIPLINE_COLOR[field] = c;
+  return c;
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove('show'), 4200);
+}
+
+/* Reconstruct a short readable snippet from OpenAlex's inverted-index abstract */
+function abstractSnippet(inv){
+  if(!inv) return "No abstract available.";
+  const maxPos = Math.min(38, Math.max(...Object.values(inv).flat()) + 1);
+  const words = new Array(maxPos);
+  Object.entries(inv).forEach(([word,positions])=>{
+    positions.forEach(p=>{ if(p < maxPos) words[p] = word; });
+  });
+  return words.filter(Boolean).join(' ') + '…';
+}
+
+/* Work out edges between a newly bound paper and everything already indexed */
+function computeConnections(paper){
+  const found = [];
+  combinedScrolls().forEach(o=>{
+    if(o.id === paper.id) return;
+    const setA = new Set((paper.concepts||[]).map(c=>c.toLowerCase()));
+    const overlap = (o.concepts||[]).filter(c=> setA.has(c.toLowerCase()));
+    if(overlap.length === 0) return;
+    const sameField = o.discipline === paper.discipline;
+    const type = overlap.length >= 2 ? "palimpsest" : (sameField ? "related" : "echo");
+    const confidence = Math.min(96, 45 + overlap.length*18 + (sameField ? 0 : 10));
+    const why = type === "palimpsest"
+      ? `Both scrolls turn on ${overlap.join(' and ')} — close enough in method and question that this may be duplicated effort${sameField ? '' : ` across ${o.discipline} and ${paper.discipline}`}.`
+      : (sameField
+        ? `Both scrolls sit in ${o.discipline} and share a reference to ${overlap.join(', ')}.`
+        : `Both scrolls reference ${overlap.join(', ')}, despite sitting in unrelated fields — ${o.discipline} and ${paper.discipline} — that would rarely cite each other.`);
+    found.push({source:o.id, target:paper.id, type, confidence, why});
+  });
+  return found;
+}
+
+function bindPaperToAtlas(paper, btn){
+  const edges = computeConnections(paper);
+  liveScrolls.push(paper);
+  liveEdges = liveEdges.concat(edges);
+  btn.textContent = "✓ In Atlas";
+  btn.classList.add('added');
+  btn.disabled = true;
+  const echoCount = edges.filter(e=>e.type==='echo'||e.type==='palimpsest').length;
+  toast(echoCount > 0
+    ? `Bound "${paper.title.slice(0,60)}${paper.title.length>60?'…':''}" — ${echoCount} hidden thread${echoCount!==1?'s':''} found.`
+    : `Bound "${paper.title.slice(0,60)}${paper.title.length>60?'…':''}" — no overlaps with the current Atlas yet.`);
+  renderStats();
+  renderEchoes();
+  renderAtlasFilters();
+  renderIndexFilters();
+  renderIndexResults();
+  buildAtlas();
+}
+
+/* ===================== STATE ===================== */
+let activeDisciplines = new Set(Object.keys(DISCIPLINE_COLOR));
+let indexActiveDisciplines = new Set(Object.keys(DISCIPLINE_COLOR));
+
+/* ===================== NAV ===================== */
+document.querySelectorAll('[data-goto]').forEach(el=>{
+  el.addEventListener('click', ()=> goto(el.getAttribute('data-goto')));
+});
+function goto(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('nav.views button').forEach(b=>b.classList.toggle('active', b.getAttribute('data-goto')===name));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ===================== ATRIUM STATS ===================== */
+function renderStats(){
+  document.getElementById('stat-scrolls').textContent = combinedScrolls().length;
+  document.getElementById('stat-echoes').textContent = combinedEdges().filter(e=>e.type==='echo').length;
+  document.getElementById('stat-disc').textContent = new Set(combinedScrolls().map(s=>s.discipline)).size;
+  document.getElementById('stat-palim').textContent = combinedEdges().filter(e=>e.type==='palimpsest').length;
+}
+renderStats();
+
+/* ===================== SCRIPTORIUM DESK ===================== */
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('file-input');
+const resultNote = document.getElementById('result-note');
+let illumRunning = false;
+
+dropzone.addEventListener('click', ()=> fileInput.click());
+dropzone.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' ') fileInput.click(); });
+['dragover'].forEach(evt=> dropzone.addEventListener(evt, e=>{e.preventDefault(); dropzone.classList.add('drag');}));
+['dragleave','drop'].forEach(evt=> dropzone.addEventListener(evt, e=>{e.preventDefault(); dropzone.classList.remove('drag'); if(evt==='drop') runIllumination();}));
+fileInput.addEventListener('change', ()=>{ if(fileInput.files.length) runIllumination(); });
+
+function runIllumination(){
+  if(illumRunning) return;
+  illumRunning = true;
+  resultNote.classList.remove('show');
+  const steps = document.querySelectorAll('.illum-step');
+  steps.forEach(s=> s.classList.remove('active','done'));
+  let i = 0;
+  function next(){
+    if(i>0) steps[i-1].classList.remove('active'), steps[i-1].classList.add('done');
+    if(i < steps.length){
+      steps[i].classList.add('active');
+      i++;
+      setTimeout(next, 750);
+    } else {
+      resultNote.innerHTML = "<b>1 new scroll bound to the Atlas.</b><br>1 hidden echo detected — shared method &amp; dataset overlap with <i>Microstructural Fatigue in Bio-Synthetic Composites</i> (Bioengineering), a department this scroll never cited.";
+      resultNote.classList.add('show');
+      illumRunning = false;
+    }
+  }
+  next();
+}
+
+/* ===================== ATLAS (D3 force graph) ===================== */
+const svg = d3.select('#atlas-svg');
+const svgEl = document.getElementById('atlas-svg');
+let width = svgEl.clientWidth, height = 640;
+let currentSim = null;
+let currentNodesData = [];
+let currentLinksData = [];
+
+svg.selectAll('*').remove();
+const defs = svg.append('defs');
+const filt = defs.append('filter').attr('id','inkRough');
+filt.append('feTurbulence').attr('type','fractalNoise').attr('baseFrequency','0.012').attr('numOctaves','2').attr('result','noise').attr('seed','7');
+filt.append('feDisplacementMap').attr('in','SourceGraphic').attr('in2','noise').attr('scale','3');
+const zoomG = svg.append('g').attr('class','zoomG');
+svg.call(d3.zoom().scaleExtent([0.5,2.5]).on('zoom', (ev)=> zoomG.attr('transform', ev.transform)));
+
+function buildAtlas(){
+  if(currentSim) currentSim.stop();
+  zoomG.selectAll('*').remove();
+  const linkG = zoomG.append('g').attr('class','links').attr('filter','url(#inkRough)');
+  const nodeG = zoomG.append('g').attr('class','nodes');
+
+  const scrolls = combinedScrolls();
+  const edges = combinedEdges();
+  const degree = {};
+  scrolls.forEach(s=> degree[s.id]=0);
+  edges.forEach(e=>{ degree[e.source]=(degree[e.source]||0)+1; degree[e.target]=(degree[e.target]||0)+1; });
+
+  const nodesData = scrolls.map(s=> ({...s}));
+  const linksData = edges.map(e=> ({...e}));
+  currentNodesData = nodesData;
+  currentLinksData = linksData;
+
+  const sim = d3.forceSimulation(nodesData)
+    .force('link', d3.forceLink(linksData).id(d=>d.id).distance(l=> l.type==='citation'?100:150).strength(0.45))
+    .force('charge', d3.forceManyBody().strength(-260))
+    .force('center', d3.forceCenter(width/2, height/2))
+    .force('collide', d3.forceCollide().radius(d=> 14 + degree[d.id]*3));
+  currentSim = sim;
+
+  const edgeColor = t=> t==='citation' ? 'var(--ink-soft)' : t==='echo' ? 'var(--verdigris)' : t==='palimpsest' ? 'var(--crimson)' : 'var(--ink-faint)';
+
+  const linkSel = linkG.selectAll('line').data(linksData).join('line')
+    .attr('stroke', d=> edgeColor(d.type))
+    .attr('stroke-width', d=> d.type==='citation'||d.type==='related' ? 1.3 : 1.8)
+    .attr('stroke-dasharray', d=> d.type==='citation'||d.type==='related' ? null : '5 4')
+    .attr('opacity', 0.85)
+    .append('title').text(d=> d.type);
+
+  const linkLines = linkG.selectAll('line');
+
+  const nodeSel = nodeG.selectAll('g.node').data(nodesData).join('g')
+    .attr('class','node')
+    .style('cursor','pointer')
+    .call(d3.drag()
+      .on('start', (ev,d)=>{ if(!ev.active) sim.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; })
+      .on('drag', (ev,d)=>{ d.fx=ev.x; d.fy=ev.y; })
+      .on('end', (ev,d)=>{ if(!ev.active) sim.alphaTarget(0); d.fx=null; d.fy=null; }));
+
+  nodeSel.append('circle')
+    .attr('r', d=> 10 + degree[d.id]*3)
+    .attr('fill', d=> colorForField(d.discipline))
+    .attr('stroke', 'var(--ink)')
+    .attr('stroke-width', d=> d.live ? 2 : 1)
+    .attr('stroke-dasharray', d=> d.live ? '2 2' : null)
+    .attr('opacity', 0.88);
+
+  nodeSel.append('title').text(d=> `${d.title}\n${d.author} · ${d.discipline}${d.live ? ' (live)' : ''}`);
+
+  nodeSel.append('text')
+    .text(d=> d.author.split(' ').pop())
+    .attr('font-family', 'IBM Plex Mono')
+    .attr('font-size', 10)
+    .attr('fill', 'var(--ink)')
+    .attr('text-anchor','middle')
+    .attr('dy', d=> -(14 + degree[d.id]*3))
+    .attr('pointer-events','none');
+
+  nodeSel.on('click', (ev,d)=> openMarginalia(d));
+  nodeSel.on('mouseenter', function(){ d3.select(this).select('circle').attr('opacity', 1).attr('stroke-width', 2); });
+  nodeSel.on('mouseleave', function(ev,d){ d3.select(this).select('circle').attr('opacity', 0.88).attr('stroke-width', d.live?2:1); });
+
+  sim.on('tick', ()=>{
+    linkLines.attr('x1', d=>d.source.x).attr('y1', d=>d.source.y).attr('x2', d=>d.target.x).attr('y2', d=>d.target.y);
+    nodeSel.attr('transform', d=> `translate(${d.x},${d.y})`);
+  });
+
+  applyAtlasFilters();
+}
+
+function applyAtlasFilters(){
+  const q = (document.getElementById('atlas-search').value||'').toLowerCase();
+  zoomG.selectAll('g.node').style('display', d=>{
+    const discOk = activeDisciplines.has(d.discipline);
+    const searchOk = !q || (d.title+d.author+(d.dataset||'')+d.method).toLowerCase().includes(q);
+    return (discOk && searchOk) ? null : 'none';
+  });
+  zoomG.selectAll('line').style('display', l=>{
+    const s = currentNodesData.find(n=>n.id === (l.source.id ?? l.source));
+    const t = currentNodesData.find(n=>n.id === (l.target.id ?? l.target));
+    if(!s || !t) return null;
+    return (activeDisciplines.has(s.discipline) && activeDisciplines.has(t.discipline)) ? null : 'none';
+  });
+}
+document.getElementById('atlas-search').addEventListener('input', applyAtlasFilters);
+
+function renderAtlasFilters(){
+  const el = document.getElementById('atlas-filters');
+  el.innerHTML = '';
+  combinedScrolls().forEach(s=> activeDisciplines.has(s.discipline) || activeDisciplines.add(s.discipline));
+  const disciplines = [...new Set(combinedScrolls().map(s=>s.discipline))];
+  disciplines.forEach(disc=>{
+    const color = colorForField(disc);
+    const row = document.createElement('label');
+    row.className = 'filter-row';
+    row.innerHTML = `<input type="checkbox" ${activeDisciplines.has(disc)?'checked':''}><span class="swatch" style="background:${color}"></span>${disc}`;
+    row.querySelector('input').addEventListener('change', (e)=>{
+      if(e.target.checked) activeDisciplines.add(disc); else activeDisciplines.delete(disc);
+      applyAtlasFilters();
+    });
+    el.appendChild(row);
+  });
+}
+renderAtlasFilters();
+buildAtlas();
+
+function openMarginalia(d){
+  const threads = currentLinksData.filter(l=> ((l.source.id??l.source)===d.id || (l.target.id??l.target)===d.id) && l.type!=='citation');
+  const linkHtml = d.link ? `<div class="field"><div class="k">Source</div><div class="v"><a class="oa-link" href="${d.link}" target="_blank" rel="noopener">Read the open-access version ↗</a></div></div>` : '';
+  const html = `
+    <span class="tag-sm" style="border-color:${colorForField(d.discipline)}; color:${colorForField(d.discipline)}">${d.discipline}</span>
+    ${d.live ? '<span class="live-badge">Open Archive</span>' : ''}
+    <h3>${d.title}</h3>
+    <div class="meta">${d.author} · ${d.year}</div>
+    <div class="field"><div class="k">Abstract</div><div class="v">${d.abstract}</div></div>
+    <div class="field"><div class="k">Method</div><div class="v">${d.method}</div></div>
+    <div class="field"><div class="k">Dataset</div><div class="v">${d.dataset||'—'}</div></div>
+    ${linkHtml}
+    ${threads.length ? `<div class="field"><div class="k">Threads</div><div class="v">${threads.map(e=> (e.type==='echo'?'Echo':e.type==='palimpsest'?'Palimpsest':'Related') + ' — ' + e.why).join('<br><br>')}</div></div>` : ''}
+  `;
+  document.getElementById('marginalia-content').innerHTML = html;
+  document.getElementById('marginalia').classList.add('open');
+}
+document.getElementById('marginalia-close').addEventListener('click', ()=> document.getElementById('marginalia').classList.remove('open'));
+
+/* ===================== ECHOES ===================== */
+function renderEchoes(){
+  const list = document.getElementById('echo-list');
+  list.innerHTML = '';
+  const scrolls = combinedScrolls();
+  const relevant = combinedEdges().filter(e=> e.type==='echo' || e.type==='palimpsest').sort((a,b)=> b.confidence-a.confidence);
+  if(relevant.length === 0){
+    list.innerHTML = `<p style="color:var(--ink-faint); font-size:0.9rem;">No echoes yet. Bind a few scrolls from the Open Archive in the Index to surface hidden connections.</p>`;
+    return;
+  }
+  relevant.forEach(e=>{
+    const s = scrolls.find(x=>x.id===e.source), t = scrolls.find(x=>x.id===e.target);
+    if(!s || !t) return;
+    const card = document.createElement('div');
+    card.className = 'echo-card' + (e.type==='palimpsest' ? ' palimpsest' : '');
+    card.innerHTML = `
+      <div class="echo-top">
+        <div>
+          <span class="echo-kind">${e.type==='palimpsest' ? 'Palimpsest — redundant study' : 'Echo — hidden connection'}</span>
+          <div class="echo-title">${s.title.length>40? s.title.slice(0,40)+'…' : s.title}${s.live?' <span class="live-badge">live</span>':''} ↔ ${t.title.length>40? t.title.slice(0,40)+'…' : t.title}${t.live?' <span class="live-badge">live</span>':''}</div>
+          <div class="echo-pair"><b>${s.discipline}</b> (${s.author}) &nbsp;×&nbsp; <b>${t.discipline}</b> (${t.author})</div>
+        </div>
+        <div class="confidence">
+          <div class="pct mono">${e.confidence}%</div>
+          <div class="lab">confidence</div>
+          <div class="conf-bar"><div class="conf-fill" style="width:${e.confidence}%"></div></div>
+        </div>
+      </div>
+      <div class="echo-why">${e.why}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+renderEchoes();
+
+/* ===================== INDEX ===================== */
+function renderIndexFilters(){
+  const el = document.getElementById('index-filters');
+  el.innerHTML = '';
+  const disciplines = [...new Set(combinedScrolls().map(s=>s.discipline))];
+  disciplines.forEach(disc=> indexActiveDisciplines.has(disc) || indexActiveDisciplines.add(disc));
+  disciplines.forEach(disc=>{
+    const btn = document.createElement('button');
+    btn.textContent = disc;
+    btn.className = indexActiveDisciplines.has(disc) ? 'on' : '';
+    btn.addEventListener('click', ()=>{
+      if(indexActiveDisciplines.has(disc)){ indexActiveDisciplines.delete(disc); btn.classList.remove('on'); }
+      else { indexActiveDisciplines.add(disc); btn.classList.add('on'); }
+      renderIndexResults();
+    });
+    el.appendChild(btn);
+  });
+}
+renderIndexFilters();
+
+function renderIndexResults(){
+  const q = document.getElementById('index-search').value.toLowerCase();
+  const results = combinedScrolls().filter(s=>
+    indexActiveDisciplines.has(s.discipline) &&
+    (!q || (s.title+s.author+(s.dataset||'')+s.method+s.abstract).toLowerCase().includes(q))
+  );
+  document.getElementById('index-count').textContent = `${results.length} scroll${results.length!==1?'s':''} found`;
+  const el = document.getElementById('index-results');
+  el.innerHTML = '';
+  results.forEach(s=>{
+    const color = colorForField(s.discipline);
+    const div = document.createElement('div');
+    div.className = 'scroll-card';
+    div.innerHTML = `
+      <div>
+        <h3>${s.title}${s.live?' <span class="live-badge">Open Archive</span>':''}</h3>
+        <div class="scroll-meta">${s.author} · ${s.discipline} · ${s.year} · dataset: ${s.dataset||'—'} · method: ${s.method}</div>
+        <div class="scroll-abs">${s.abstract}</div>
+        ${s.link ? `<div style="margin-top:6px;"><a class="oa-link" href="${s.link}" target="_blank" rel="noopener">Read open-access ↗</a></div>` : ''}
+      </div>
+      <div class="scroll-badge" style="border:1px solid ${color}; color:${color}">${s.discipline}</div>
+    `;
+    el.appendChild(div);
+  });
+}
+document.getElementById('index-search').addEventListener('input', renderIndexResults);
+renderIndexResults();
+
+/* ===================== OPEN ARCHIVE (OpenAlex live search) ===================== */
+const oaBtn = document.getElementById('oa-search-btn');
+const oaQuery = document.getElementById('oa-query');
+const oaStatus = document.getElementById('oa-status');
+const oaResults = document.getElementById('oa-results');
+
+async function searchOpenArchive(){
+  const q = oaQuery.value.trim();
+  if(!q){ oaStatus.textContent = 'Type a topic, author, or keyword to search.'; return; }
+  oaBtn.disabled = true;
+  oaStatus.innerHTML = '<span class="spinner"></span>Searching the open-access literature…';
+  oaResults.innerHTML = '';
+  try{
+    const url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=is_oa:true&per-page=8&sort=relevance_score:desc&mailto=graphis-demo@example.com`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    if(!data.results || data.results.length === 0){
+      oaStatus.textContent = `No open-access results for "${q}". Try a broader term.`;
+      oaBtn.disabled = false;
+      return;
+    }
+    oaStatus.textContent = `${data.meta.count.toLocaleString()} open-access works found — showing top ${data.results.length}.`;
+    oaResults.innerHTML = '';
+    data.results.forEach(w=>{
+      const authors = (w.authorships||[]).slice(0,3).map(a=>a.author.display_name).join(', ') + ((w.authorships||[]).length>3 ? ' et al.' : '');
+      const sortedConcepts = (w.concepts||[]).slice().sort((a,b)=> b.score-a.score);
+      const topField = (sortedConcepts.find(c=>c.level===0) || sortedConcepts[0] || {display_name:'Uncategorized'}).display_name;
+      const conceptNames = sortedConcepts.slice(0,4).map(c=>c.display_name);
+      const link = (w.open_access && w.open_access.oa_url) || (w.primary_location && w.primary_location.landing_page_url) || w.id;
+      const paper = {
+        id: 'oa_' + (liveIdCounter++),
+        title: w.display_name || 'Untitled work',
+        author: authors || 'Unknown author',
+        discipline: topField,
+        year: w.publication_year || '—',
+        dataset: '—',
+        method: (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || 'Journal article',
+        abstract: abstractSnippet(w.abstract_inverted_index),
+        concepts: conceptNames,
+        link,
+        live: true
+      };
+      const card = document.createElement('div');
+      card.className = 'oa-card';
+      card.innerHTML = `
+        <div>
+          <h4>${paper.title}</h4>
+          <div class="oa-meta">${paper.author} · ${paper.year} · ${paper.method}</div>
+          <div class="oa-abs">${paper.abstract}</div>
+          <div style="margin-top:8px;"><a class="oa-link" href="${link}" target="_blank" rel="noopener">View source ↗</a></div>
+        </div>
+        <div class="oa-actions">
+          <span class="oa-field-tag" style="border:1px solid ${colorForField(topField)}; color:${colorForField(topField)}">${topField}</span>
+          <button class="oa-add">+ Bind to Atlas</button>
+        </div>
+      `;
+      card.querySelector('.oa-add').addEventListener('click', (e)=> bindPaperToAtlas(paper, e.target));
+      oaResults.appendChild(card);
+    });
+  }catch(err){
+    oaStatus.textContent = "Couldn't reach the Open Archive right now — check your connection and try again.";
+  }
+  oaBtn.disabled = false;
+}
+oaBtn.addEventListener('click', searchOpenArchive);
+oaQuery.addEventListener('keydown', e=>{ if(e.key==='Enter') searchOpenArchive(); });
+
+window.addEventListener('resize', ()=>{
+  width = svgEl.clientWidth;
+  if(currentSim) currentSim.force('center', d3.forceCenter(width/2, height/2));
+});
+</script>
+</body>
+</html>
